@@ -1,0 +1,22 @@
+#!/bin/bash
+
+CONN=` nmcli connection show --active | grep wireguard | awk '{print $4}'`
+
+if [[ -n $CONN ]]; then
+  echo "Disconnecting $CONN"
+  sudo nmcli connection down $CONN
+elif [[ -e "$1" ]]; then
+  echo "Adding new connection: " `basename "$1"`
+  sudo nmcli connection import type wireguard file "$1"
+else
+  PS3="Select a connection: "
+  options=(`nmcli connection show | grep wireguard | awk '{print $1}'`)
+
+  select opt in "${options[@]}"
+  do
+    echo "Connecting to $opt"
+    sudo nmcli connection up $opt
+    break
+  done
+fi
+
