@@ -1,6 +1,15 @@
 #!/bin/bash
 
-CONN=` nmcli connection show --active | grep wireguard | awk '{print $4}'`
+CONN=`nmcli connection show --active | grep wireguard | awk '{print $4}'`
+
+if [[ "$1" == "-l" ]]; then
+  if [[ -n $CONN ]]; then
+    echo "You are connected to $CONN"
+  else
+    echo "No active connections"
+  fi
+  exit
+fi
 
 if [[ -n $CONN ]]; then
   echo "Disconnecting $CONN"
